@@ -11,7 +11,7 @@ The §16.2 policy commands were run on 2026-11-02 and are recorded in
 `docs/CLUSTER_POLICY.md`. Re-run only if you suspect the node changed:
 
 ```bash
-ssh gpuuser12@192.168.192.11 'squeue -u gpuuser12'   # ErrorEcho priority check
+ssh <cluster-user>@<login-host-ip> 'squeue -u <cluster-user>'   # ErrorEcho priority check
 ```
 
 ## 1–2. Deploy (done 2026-11-03; repeat only to update)
@@ -23,8 +23,8 @@ cluster checkout from diverging:
 ```bash
 # workstation, from E:\Veriflow
 git bundle create veriflow.bundle phase4/hpc-ready
-scp veriflow.bundle gpuuser12@192.168.192.11:veriflow-sync.bundle
-ssh gpuuser12@192.168.192.11 'cd ~/VERIFLOW && git pull --ff-only ~/veriflow-sync.bundle phase4/hpc-ready'
+scp veriflow.bundle <cluster-user>@<login-host-ip>:veriflow-sync.bundle
+ssh <cluster-user>@<login-host-ip> 'cd ~/VERIFLOW && git pull --ff-only ~/veriflow-sync.bundle phase4/hpc-ready'
 ```
 
 First-time only: `git clone -b phase4/hpc-ready ~/veriflow-<sha>.bundle ~/VERIFLOW`

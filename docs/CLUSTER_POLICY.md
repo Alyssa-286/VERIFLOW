@@ -1,14 +1,14 @@
 # SIT HPC cluster policy (VERIFLOW)
 
 Recorded from the **read-only** §16.2 commands on the login/master node
-(`sitgpumaster`, user `gpuuser12`) on **2026-11-02**. ErrorEcho always has
+(`<login-host>`, user `<cluster-user>`) on **2026-11-02**. ErrorEcho always has
 priority; nothing was submitted, modified, or cancelled for this survey.
 
 ## Verified facts (2026-11-02)
 
 | Item | Value | Source |
 |---|---|---|
-| Login/master host | `sitgpumaster` (192.168.192.11) | ssh + hostname |
+| Login/master host | `<login-host>` (<login-host-ip>) | ssh + hostname |
 | Partition | `gpu-nodes` (default), TIMELIMIT `infinite`, 1 node, state `up`/`mix` | `sinfo -p gpu-nodes` |
 | Node | `sit-gpu` — **MIXED**, 96 CPUs, 2 sockets, 2 threads/core | `scontrol show node sit-gpu` |
 | GPUs on node | **2** (`Gres=gpu:2`) | `scontrol show node sit-gpu` |
@@ -22,7 +22,7 @@ priority; nothing was submitted, modified, or cancelled for this survey.
 | System Python | 3.12.3 (`python3`) | login node |
 | CUDA toolkit on master | 12.0 (`nvcc`), **driver version unknown from login node** (no NVIDIA driver there — normal) | `nvcc --version`; `nvidia-smi` fails on the login node by design |
 | Modelling of GPU/driver | **Must be confirmed by `veriflow-gpucheck` inside a GPU allocation** (torch.cuda works? bf16? driver ≥ 550.54 for CUDA 12.4 wheels) | `scripts/gpucheck.py` |
-| Home filesystem | NFS `192.168.192.9:/home`, 3.5 TB total, **1.8 TB free** | `df -h ~` |
+| Home filesystem | NFS `<nfs-server-ip>:/home`, 3.5 TB total, **1.8 TB free** | `df -h ~` |
 | Nodes have internet | login node yes (huggingface.co reachable). **Download models on the login node, train offline** | curl |
 | `uv` | **not installed** → install with `curl -LsSf https://astral.sh/uv/install.sh \| sh` | — |
 | `~/VERIFLOW` | **does not exist yet** (Phase 4 mkdir step) | `ls` |
@@ -33,7 +33,7 @@ priority; nothing was submitted, modified, or cancelled for this survey.
 1. All VERIFLOW work happens under `~/VERIFLOW` only. Job names start
    `veriflow-` so `squeue` filtering is unambiguous. Never use ErrorEcho paths,
    caches, or job names (`tests/test_isolation.py` enforces this in code).
-2. Before every GPU submission: `squeue -u gpuuser12`. If the user's own job is
+2. Before every GPU submission: `squeue -u <cluster-user>`. If the user's own job is
    running with `gres/gpu:1`, **at most one GPU remains**. VERIFLOW's array
    jobs must run `%1` (one concurrent array task) while an ErrorEcho job holds
    the other GPU, unless the user explicitly says otherwise.

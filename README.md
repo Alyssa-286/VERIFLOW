@@ -57,4 +57,4 @@ Code: MIT ([LICENSE](LICENSE)). Documentation, paper, figures and data produced 
 
 ## Cite
 
-Alyssa L (2026). *Beyond Aggregate Verifier Quality: Does Error-Mode Heterogeneity Predict RLVR Failure? A Pre-registered Matched-Rate Study.* Pre-registration: https://doi.org/10.17605/OSF.IO/BS3WQ. Code and data: https://github.com/Alyssa-286/VERIFLOW (release v1.0.0).
+Alyssa L (2026). *Beyond Aggregate Verifier Quality: Does Error-Mode Heterogeneity Predict RLVR Failure? A Pre-registered Matched-Rate Study.* Pre-registration: https://doi.org/10.17605/OSF.IO/BS3WQ. Code and data: https://github.com/alyssa2ai/VERIFLOW (release v1.0.0).

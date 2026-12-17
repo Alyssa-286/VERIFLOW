@@ -1,0 +1,94 @@
+% Hand-written text; numbers are macros from generated/numbers.tex or tables from generated/grid_table.tex.
+\section{Proofs of the theoretical results}\label{app:proofs}
+Throughout, the policy puts mass $A=p_{\mathsf C}$ on correct answers and $p_k$ on incorrect class $k$, $P_E=1-A=\sum_k p_k$ and $q_k=p_k/P_E$.
+Rewards are $r_{\mathsf C}=\tau$ and $r_k=f_k$, the expected reward is $\bar r=\tau A+P_E F$ with $F=\sum_k q_k f_k$, and under the replicator update $\dot p_i=p_i(r_i-\bar r)$ (the common time change $\lambda$ is absorbed into $t$; it changes the clock, not the orbit).
+Define $K_0(s)=\log\sum_k q_k(0)e^{sf_k}$, the cumulant-generating function of $f$ under $q(0)$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:closure}]
+Summing the update over incorrect classes gives $\dot P_E=\sum_k p_k(f_k-\bar r)=P_E(F-\bar r)$. Hence
+$\frac{d}{dt}\log q_k=\frac{d}{dt}\log p_k-\frac{d}{dt}\log P_E=(f_k-\bar r)-(F-\bar r)=f_k-F$.
+The function $q_k(0)e^{f_kt}/\sum_j q_j(0)e^{f_jt}$ satisfies the same equation with the same initial value, so it is the solution; $\tau$ and $A(0)$ do not enter.
+For the accuracy law, $\frac{d}{dt}\log(A/P_E)=(\tau-\bar r)-(F-\bar r)=\tau-F(t)$, and by the closed form of $q(t)$, $F(t)=\sum_k q_k(0)f_ke^{f_kt}/\sum_k q_k(0)e^{f_kt}=K_0'(t)$. Integrating from $0$ with $K_0(0)=0$ gives $\operatorname{logit}A(t)=\operatorname{logit}A(0)+\tau t-K_0(t)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:fisher}]
+From the proof above, $F(t)=K_0'(t)$, so $\dot F(t)=K_0''(t)$. The second derivative of a cumulant-generating function at $s$ is the variance under the exponentially tilted distribution, here $q(t)$; hence $\dot F(t)=\operatorname{Var}_{q(t)}(f)$. At $t=0$, $q(0)=\qref$ and $\operatorname{Var}_{\qref}(f)=V$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:matched}]
+Both verifiers act on the same base policy, so $A(0)$ and $q(0)=\qref$ are common, and $\tau$ is equal. By Proposition~\ref{prop:closure}, $\operatorname{logit}A_B(t)-\operatorname{logit}A_A(t)=-(K_{0,B}(t)-K_{0,A}(t))$.
+$K_0$ is analytic near $0$ with expansion $K_0(s)=\kappa_1s+\kappa_2s^2/2+\kappa_3s^3/6+\cdots$, where $\kappa_1=\sum_k\qref_kf_k=\Fbar$ and $\kappa_2=V$. Equal $\Fbar$ cancels the linear term, leaving $-(V_B-V_A)t^2/2-(\kappa_{3,B}-\kappa_{3,A})t^3/6-\cdots$ for small $t$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:long}]
+Write $K_0(t)=\fmax t+\log\sum_k q_k(0)e^{(f_k-\fmax)t}$. Every term with $f_k<\fmax$ tends to $0$ and every term with $f_k=\fmax$ equals $q_k(0)$, so the sum tends to $q^\ast>0$ and $K_0(t)=\fmax t+\log q^\ast+o(1)$. Substituting into Proposition~\ref{prop:closure} gives the stated expansion of $\operatorname{logit}A(t)$, which tends to $-\infty$ if $\fmax>\tau$ and to $+\infty$ at rate $\tau-\fmax$ if $\fmax<\tau$. In the first case $q(t)$, an exponential tilt, concentrates on the classes with $f_k=\fmax$, which is collapse onto the most-accepted mode.
+For the comparison, the homogeneous verifier that accepts every incorrect class with probability $\Fbar$ has $K_0(t)=\Fbar t$ and logit rate $\tau-\Fbar$. If $V>0$, $f$ is not constant on the support of $\qref$, so $\fmax>\Fbar$ and $\tau-\fmax<\tau-\Fbar$.
+\end{proof}
+
+\begin{proposition}[vanilla policy gradient]\label{prop:vanilla}
+Under vanilla softmax policy gradient on logits, $\dot\theta_i=p_i(r_i-\bar r)$ with $p=\operatorname{softmax}(\theta)$,
+\[
+\dot F=P_E\sum_k q_k^2\,(f_k-F)(f_k-\bar r).
+\]
+\end{proposition}
+\begin{proof}
+For a softmax, $\frac{d}{dt}\log p_j=\dot\theta_j-S$ with $S=\sum_i p_i\dot\theta_i$, so $\frac{d}{dt}\log p_k=p_k(f_k-\bar r)-S$ for incorrect $k$.
+Then $\frac{d}{dt}\log P_E=\sum_k q_k\frac{d}{dt}\log p_k=P_E\sum_j q_j^2(f_j-\bar r)-S$, using $p_k=P_Eq_k$, and
+$\frac{d}{dt}\log q_k=P_E\bigl[q_k(f_k-\bar r)-\sum_j q_j^2(f_j-\bar r)\bigr]$.
+Therefore $\dot F=\sum_k f_k\dot q_k=P_E\bigl[\sum_k q_k^2f_k(f_k-\bar r)-F\sum_j q_j^2(f_j-\bar r)\bigr]=P_E\sum_k q_k^2(f_k-F)(f_k-\bar r)$.
+\end{proof}
+\noindent The weights are $q_k^2$ rather than $q_k$, and the second factor is centred at $\bar r$ rather than $F$, so $\dot F$ can be negative when $V>0$. For example, with two incorrect classes, $q=(0.8,0.2)$, $f=(0.35,0.05)$, $\tau=0.9$ and $A=0.5$: $F=0.29$, $\bar r=0.595$ and $\dot F\approx-0.0021$, while the replicator rate is $V=0.0144$. This is why the theory does not fix the sign of the $V$ effect for a network trained with Adam.
+
+\section{Training and evaluation settings}\label{app:settings}
+Table~\ref{tab:settings} lists every setting that affects the dynamics. All are pinned in \texttt{configs/base.json} in the repository, and none is left to a library default; the run validation additionally checks the learning rate, seed, horizon, evaluation cadence and verifier configuration of every run.
+The learning rate and horizon were chosen by a pre-declared rule on a learning-rate pilot (decision D19 in the repository): the window-mean greedy accuracies of the three candidate rates $5\times10^{-7}$, $10^{-6}$ and $3\times10^{-6}$ were \LRscoreA, \LRscoreB{} and \LRscoreC, and $T$ was set to the step at which the selected run reached 90\% of its maximum gain, with a floor of 100 steps.
+
+\begin{table}[h]
+\centering
+\caption{Training, sampling and evaluation settings of every registered run.}
+\label{tab:settings}
+\small
+\begin{tabular}{@{}lp{0.7\linewidth}@{}}
+\toprule
+Setting & Value \\
+\midrule
+Model & Qwen2.5-0.5B-Instruct, revision \texttt{7ae5576}, full fine-tuning, bf16 \\
+Task & sum of two five-digit integers, answer-only prompt; disjoint seeded train and evaluation prompts \\
+Algorithm & GRPO, TRL 1.17.1, DAPO loss, no KL term ($\beta=0$), group reward scaling \\
+Group size and batch & $G=8$ completions for each of 32 prompts (256 completions per optimiser step) \\
+Policy updates per batch & 1 (the PPO clip $\epsilon=0.2$ is therefore inactive) \\
+Sampling & temperature 1, top-$p$ 1, top-$k$ disabled, repetition penalty 1; max.\ 256 new tokens \\
+Optimiser & AdamW ($\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$), weight decay 0, gradient clipping 1.0 \\
+Learning rate & \LR, constant, no warm-up; dropout disabled \\
+Horizon & $T=\HorizonT$ optimiser steps \\
+Verifier & Bernoulli decisions from a SHA-256 pseudorandom function; $\tau=0.9$; $f_{\textsf I}=0$; all decisions logged \\
+Evaluation & greedy decoding on 1{,}000 held-out prompts every 10 steps \\
+Outcome & $Y=\operatorname{logit}$ of mean accuracy over the evaluations at steps 50--100 (six points) \\
+Seeds & 2 per configuration (seeds 1 and 2); 96 runs in total \\
+Compute & two NVIDIA L40 GPUs, two runs at a time; \GPUhours{} GPU-hours in total \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The registered verifier grid}\label{app:grid}
+Table~\ref{tab:grid} lists all 48 registered configurations with their acceptance vectors, design statistics and outcomes, so that every analysis in the paper can be recomputed from the table. Configurations with identical acceptance vectors are marked with a common letter; they produced bit-identical runs (Section~\ref{sec:results}).
+
+\begin{table}[p]
+\centering
+\caption{All registered verifier configurations. \emph{Cell}: $\fmax$ level / fraction of the feasible $V$ range (matched arm, above the line) or aggregate rate / $V$ fraction (auxiliary arm, below). \emph{Split}: registered training or held-out set for H2 and H3. \emph{Dup.}: configurations sharing a letter have identical acceptance vectors. $\tau=0.9$ and $f_{\textsf I}=0$ in every configuration. $\Fbar$, $V$ and $\fmax$ are computed under $\qref$. $\bar Y$: mean over the two seeds of the logit window-mean accuracy; $|\Delta Y|$: absolute difference between the seeds.}
+\label{tab:grid}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.94}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\input{generated/grid_table.tex}}
+\end{table}
+
+\section{Simulation study (Gate 2)}\label{app:sim}
+Before any language-model run, the design was tested in a simulation of finite-group GRPO with stochastic verifiers. Each of six synthetic base-policy families has 96 prompts with Beta-distributed per-prompt accuracy (mean 0.4) and a Dirichlet-perturbed per-prompt mix over five designed error modes. Verifiers were drawn from the same exactly matched generator as the main study ($\Fbar=0.3$, $\tau=0.9$; $V$ fractions $\{0,.25,.5,.75,1\}$ $\times$ $\fmax\in\{\text{free},0.6,0.95\}$, plus a homogeneous control; about 31 configurations per family). Training used $G=8$, 16 prompts per step, 300 steps and two seeds per configuration, under nine update settings: tabular policies with SGD or Adam; a shared linear policy with SGD, Adam, Adam with mode coupling, Adam with an L2-to-initialisation (KL proxy) penalty, or Adam without standard-deviation scaling; and a shared MLP policy with Adam, with or without coupling. The outcome was the logit window-mean accuracy at $T\in\{75,150,300\}$, evaluated by leave-one-configuration-out MSE relative to the outcome variance (Figure~\ref{fig:gate2}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig_gate2.pdf}
+\caption{Gate 2 simulation. (a) Change in leave-one-configuration-out MSE, in units of the outcome variance, from adding $V$ to $\fmax$; (b) the CGF plug-in against $\{\fmax,V\}$. Points: mean paired difference over the six families; bars: 95\% bootstrap intervals over families (2{,}000 resamples). Negative values favour the richer predictor. Simulated classes are atomic actions, so this is evidence for running the experiment, not about language models.}
+\label{fig:gate2}
+\end{figure}

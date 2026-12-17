@@ -30,7 +30,8 @@ At matched aggregate rates, higher dispersion went with lower accuracy, and V pr
 uv sync
 uv run pytest                                   # full test suite
 uv run python -m experiments.analyse_grid --runs-root results/grid/run_records   # needs the verifier-log archive, see REPRODUCE
-uv run python paper/make_numbers.py && (cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main)
+uv run python paper/make_numbers.py && uv run python paper/make_appendix_tables.py && (cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main)
+uv run python paper/make_overleaf.py            # self-contained Overleaf project: overleaf/VERIFLOW_overleaf.zip
 ```
 
 See [docs/REPRODUCE.md](docs/REPRODUCE.md) for the full CPU and GPU reproduction, including the verifier-log release archive and the Slurm commands.

@@ -2,9 +2,15 @@
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,graphicx,xcolor}
+\usepackage[tableposition=top]{caption}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={Beyond Aggregate Verifier Quality: Does Error-Mode Heterogeneity Predict RLVR Failure?},
+  pdfauthor={Alyssa L},
+  pdfkeywords={reinforcement learning with verifiable rewards, GRPO, noisy verifiers, false positives, reward hacking, pre-registration}}
+\graphicspath{{../figures/out/}}
+\theoremstyle{plain}
 \newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
 \input{generated/numbers.tex}
@@ -15,7 +21,8 @@
 \title{Beyond Aggregate Verifier Quality:\\ Does Error-Mode Heterogeneity Predict RLVR Failure?\\[4pt]
 \large A Pre-registered Matched-Rate Study}
 \author{Alyssa L}
-\date{Pre-registration: \url{https://osf.io/bs3wq/} (DOI 10.17605/OSF.IO/BS3WQ)\\ Code and data: \url{https://github.com/Alyssa-286/VERIFLOW}}
+\date{\small Pre-registration: \href{https://doi.org/10.17605/OSF.IO/BS3WQ}{doi:10.17605/OSF.IO/BS3WQ}\quad
+Code and data: \url{https://github.com/Alyssa-286/VERIFLOW}}
 
 \begin{document}
 \maketitle
@@ -31,6 +38,8 @@ Because the pre-registered power analysis gave at most \PowC{} power, the confir
 \input{generated/abstract_result.tex}
 All decisions, including a construct-validation stop, a census stability limitation and the downgrade to estimation, were logged before the data they govern; analyses added after the data are labelled as such.
 \end{abstract}
+
+\noindent\textbf{Keywords:} reinforcement learning with verifiable rewards; GRPO; noisy verifiers; false positives; reward hacking; pre-registration.
 
 \section{Introduction}
 RLVR fine-tunes a language model on rewards from a programmatic checker: unit tests, an answer parser, a rule-based or model-based judge \citep{shao2024deepseekmath,yu2025dapo}.
@@ -70,25 +79,27 @@ Exploitable loopholes and reward hacking are studied by \citet{helff2026llms} an
 \section{Theory}\label{sec:theory}
 Let the policy put probability $p_{\mathsf C}=A$ on correct answers and $p_k$ on incorrect class $k$, with $q_k=p_k/(1-A)$.
 The verifier accepts a correct answer with probability $\tau$ and an answer of class $k$ with probability $f_k$.
-Under the idealised assumptions (free categorical policy, natural-gradient replicator update with a common positive time change, exact expected rewards, no KL term, fixed classes), standard replicator results \citep{hofbauer1998evolutionary} give:
+Write $r_{\mathsf C}=\tau$, $r_k=f_k$ and $\bar r=\tau A+\sum_k p_kf_k$ for the expected reward.
+Under the idealised assumptions (free categorical policy, exact expected rewards, no KL term, fixed classes, and the natural-gradient replicator update $\dot p_i=\lambda(t)\,p_i(r_i-\bar r)$ with a common positive time change $\lambda$, absorbed into $t$ below), standard replicator results \citep{hofbauer1998evolutionary} give the following; proofs are in Appendix~\ref{app:proofs}.
 
-\begin{proposition}[closure and exact accuracy law]
+\begin{proposition}[closure and exact accuracy law]\label{prop:closure}
 $q_k(t)\propto q_k(0)e^{f_k t}$, independent of $\tau$ and $A(0)$, and
 $\operatorname{logit}A(t)=\operatorname{logit}A(0)+\tau t-K_0(t)$ with $K_0(s)=\log\sum_k q_k(0)e^{s f_k}$.
 \end{proposition}
-\begin{proposition}[Fisher--Price]
-$\frac{d}{dt}\sum_k q_k(t) f_k=\operatorname{Var}_{q(t)}(f)$; at $t=0$ the effective false-acceptance rate rises at rate exactly $V$.
+\begin{proposition}[Fisher--Price]\label{prop:fisher}
+Let $F(t)=\sum_k q_k(t) f_k$ be the effective false-acceptance rate. Then $\dot F(t)=\operatorname{Var}_{q(t)}(f)$; at $t=0$ it rises at rate exactly $V$.
 \end{proposition}
-\begin{corollary}[matched-rate contrast]
-For verifiers with equal $\tau$ and equal $\Fbar$ under $\qref=q(0)$,
+\begin{corollary}[matched-rate contrast]\label{cor:matched}
+For verifiers $A$ and $B$ with equal $\tau$ and equal $\Fbar$ under $\qref=q(0)$, and with $\kappa_3$ the third cumulant of $f$ under $\qref$,
 $\operatorname{logit}A_B(t)-\operatorname{logit}A_A(t)=-(V_B-V_A)\,t^2/2-(\kappa_{3,B}-\kappa_{3,A})\,t^3/6-\cdots$.
 \end{corollary}
-\begin{proposition}[long horizon]
-As $t\to\infty$, $K_0(t)=\fmax t+\log q_{\arg\max f}(0)+o(1)$: if $\fmax>\tau$ accuracy collapses onto the most-accepted mode; otherwise $A\to1$ with a logit delay of $-\log q_{\arg\max f}(0)$.
+\begin{proposition}[long horizon]\label{prop:long}
+Let $q^\ast=\sum_{k:\,f_k=\fmax}q_k(0)$. As $t\to\infty$, $K_0(t)=\fmax t+\log q^\ast+o(1)$, so $\operatorname{logit}A(t)=\operatorname{logit}A(0)+(\tau-\fmax)\,t-\log q^\ast+o(1)$.
+If $\fmax>\tau$, accuracy collapses onto the most-accepted mode. If $\fmax<\tau$, $A\to1$ at the asymptotic logit rate $\tau-\fmax$, which is slower than the rate $\tau-\Fbar$ of the homogeneous verifier with the same aggregate rate whenever $V>0$.
 \end{proposition}
-Thus $V$ is the leading-order discriminator at short horizon and $\fmax$ at long horizon; the cumulant-generating-function (CGF) plug-in $Z(s)=\tau s-K(s)$ interpolates. Under vanilla softmax gradients the relevant statistic becomes a $q^2$-weighted covariance that can have the opposite sign (Proposition~7 of the Gate~1 report in the repository), so the theory does \emph{not} fix the sign of the $V$ effect for a transformer trained with Adam. These are standard results applied to verifier error, not new mathematics. All were checked numerically (21 tests; maximum error $\le10^{-10}$).
+Thus $V$ is the leading-order discriminator at short horizon and $\fmax$ at long horizon; the cumulant-generating-function (CGF) plug-in $Z(s)=\tau s-K(s)$ interpolates. Under vanilla softmax policy gradients the relevant statistic becomes a $q^2$-weighted covariance that can have the opposite sign (Proposition~\ref{prop:vanilla} in Appendix~\ref{app:proofs}), so the theory does \emph{not} fix the sign of the $V$ effect for a transformer trained with Adam. These are standard results applied to verifier error, not new mathematics. Each was also checked numerically against direct integration of the dynamics (21 automated tests in the repository).
 
-\textbf{Simulation (Gate 2).} In finite-group GRPO with stochastic verifiers, shared parameters and Adam (9 settings, 6 families, 3 horizons), adding $V$ to $\fmax$ reduced leave-one-configuration-out error in all 27 setting$\times$horizon cells (by 9--69\% of outcome variance), the coefficient of $V$ was negative in every family, and the CGF predictor gained value at longer horizons. Simulated classes are atomic actions, so this supports running the experiment; it is not evidence about language models.
+\textbf{Simulation (Gate 2).} In finite-group GRPO with stochastic verifiers, shared parameters and Adam (9 settings, 6 families, 3 horizons), adding $V$ to $\fmax$ reduced leave-one-configuration-out error in all 27 setting$\times$horizon cells (by 9--69\% of outcome variance), the coefficient of $V$ was negative in every family, and the CGF predictor gained value at longer horizons. Simulated classes are atomic actions, so this supports running the experiment; it is not evidence about language models (details in Appendix~\ref{app:sim}).
 
 \section{Experimental design}\label{sec:design}
 \subsection{Task, error modes and construct validation}
@@ -106,7 +117,7 @@ A verifier is a vector $(\tau,f_{\textsf{LEN}},f_{\textsf{MULTI}},f_{\textsf{ONE
 \emph{Matched} configurations satisfy $\tau=0.9$ and $\Fbar=0.3$ exactly under $\qref$ (to $10^{-12}$); $V$ and $\fmax$ vary over a grid of $V$ fractions $\{0,.25,.5,.75,1\}$ of the feasible range $\times$ $\fmax\in\{\text{free},0.6,0.95\}$, with the mode carrying $\fmax$ randomised. \emph{Auxiliary} configurations use $\Fbar\in\{0.15,0.45\}$.
 
 \subsection{Training and outcome}
-GRPO with the DAPO loss \citep{yu2025dapo}, no KL term, group reward scaling, $G=8$ samples for each of 32 prompts per step, neutral sampling, full fine-tuning with AdamW at a constant learning rate, implemented in TRL 1.17.1. The learning rate (\LR) and horizon ($T=\HorizonT$ steps) were set by pre-declared rules on a learning-rate pilot.
+GRPO \citep{shao2024deepseekmath} with the DAPO loss \citep{yu2025dapo}, no KL term, group reward scaling, $G=8$ samples for each of 32 prompts per step, neutral sampling (temperature 1, no top-$k$ or top-$p$ truncation), full fine-tuning with AdamW at a constant learning rate, implemented in TRL 1.17.1 (all settings in Appendix~\ref{app:settings}). The learning rate (\LR) and horizon ($T=\HorizonT$ steps) were set by pre-declared rules on a learning-rate pilot.
 The primary outcome of a run is $Y=\operatorname{logit}$ of the mean greedy accuracy on 1{,}000 held-out prompts over the evaluations in $[T/2,T]$ (every 10 steps, six points). The configuration outcome $\bar Y$ is the mean over two seeds.
 
 \subsection{Pilot, power and the registered claim}
@@ -116,7 +127,7 @@ Following the rule fixed in advance, the study uses the largest design (36 match
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{../figures/out/fig_pilot_het.pdf}
+\includegraphics[width=\linewidth]{fig_pilot_het.pdf}
 \caption{Heterogeneity pilot (exploratory; 4 configurations $\times$ 3 seeds). Left: greedy held-out accuracy. Right: share of \textsf{ONE\_HI}, the high-$V$ verifier's most-accepted mode, among wrong answers. Shaded: outcome window. One high-$V$ seed collapses inside the window before recovering.}
 \label{fig:pilot}
 \end{figure}
@@ -136,4 +147,7 @@ No registered hypothesis, outcome, unit, test, threshold, seed, configuration or
 
 \bibliographystyle{plainnat}
 \bibliography{references}
+
+\appendix
+\input{sections/appendix.tex}
 \end{document}

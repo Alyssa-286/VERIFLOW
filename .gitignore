@@ -11,3 +11,10 @@ checkpoints/
 manifests/
 data/*.parquet
 logs/
+# secrets (added before laptop move)
+.env
+.env.*
+*.pem
+*.key
+token.json
+!.env.example
